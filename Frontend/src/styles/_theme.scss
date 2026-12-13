@@ -1,0 +1,57 @@
+@use '@angular/material' as mat;
+
+@mixin assignments-theme() {
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$rose-palette,
+        theme-type: light,
+      ),
+      typography: (
+        plain-family: (
+          system-ui,
+          sans-serif,
+        ),
+        brand-family: (
+          system-ui,
+          sans-serif,
+        ),
+        regular-weight: 400,
+        medium-weight: 600,
+        bold-weight: 700,
+      ),
+      density: 0,
+    ),
+    (
+      primary: #8abad5,
+      on-primary: #293e50,
+      primary-container: #dceef9,
+      on-primary-container: #293e50,
+      secondary: #f5e0e9,
+      on-secondary: #293e50,
+      secondary-container: #f5e0e9,
+      on-secondary-container: #293e50,
+      tertiary: #f5e0e9,
+      on-tertiary: #293e50,
+      tertiary-container: #f5e0e9,
+      on-tertiary-container: #293e50,
+      background: #ffffff,
+      on-background: #293e50,
+      surface: #ffffff,
+      surface-container-lowest: #ffffff,
+      surface-container-low: #f5fafd,
+      surface-container: #f5fafd,
+      surface-container-high: #dceef9,
+      on-surface: #293e50,
+      on-surface-variant: #293e50,
+      outline: #8abad5,
+      outline-variant: #dceef9,
+      corner-small: 6px,
+      corner-medium: 8px,
+      corner-large: 10px,
+      corner-extra-large: 10px,
+      corner-full: 8px,
+    )
+  );
+}

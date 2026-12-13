@@ -1,0 +1,13 @@
+<section class="editor-page" aria-labelledby="editor-title">
+  <h1 id="editor-title">{{ pageTitle() }}</h1>
+
+  <div class="editor-placeholder">
+    @if (isEditing()) {
+      <p>עריכת פרטי המשימה תיושם בשלב הבא של פיתוח הממשק.</p>
+    } @else {
+      <p>טופס יצירת המשימה ייושם בשלב הבא של פיתוח הממשק.</p>
+    }
+
+    <a mat-stroked-button routerLink="/assignments">חזרה למשימות</a>
+  </div>
+</section>

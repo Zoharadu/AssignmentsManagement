@@ -52,3 +52,17 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Design services around a single responsibility
 - Use the `providedIn: 'root'` option for singleton services
 - Use the `inject()` function instead of constructor injection
+
+## Hebrew Localization and RTL
+
+- All user-facing content must be written in Hebrew, including headings, buttons, menus, errors, success messages, loading states, tooltips, empty states, and accessibility labels.
+- Keep file names, TypeScript identifiers, classes, interfaces, methods, variables, routes, and API contracts in English.
+- Preserve `lang="he"` and `dir="rtl"` on the root HTML element.
+- Use the `he-IL` locale and display dates as `DD/MM/YYYY`.
+- Use the centralized Hebrew Angular Material date adapter and datepicker internationalization providers.
+- Use CSS logical properties such as `margin-inline-start`, `padding-inline-end`, `inset-inline-start`, and `text-align: start` instead of physical left and right properties.
+- Design component order, navigation controls, icons, overlays, and interactions for RTL.
+- Use system fonts with Hebrew support and do not add external font dependencies.
+- Display task type values through `getTaskTypeDisplayName` while preserving the original server values.
+- Do not render raw backend error messages. Present approved Hebrew messages while retaining structured error data for programmatic handling.
+- Preserve the established white, pastel blue, soft pink, dusty rose, and dark blue-gray design system.
