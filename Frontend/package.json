@@ -3,8 +3,12 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
+    "start": "ng serve --configuration development",
+    "start:test": "ng serve --configuration test",
     "build": "ng build",
+    "build:development": "ng build --configuration development",
+    "build:test": "ng build --configuration test",
+    "build:production": "ng build --configuration production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },
