@@ -40,7 +40,6 @@ public sealed class AssignmentArchiveWorker(
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
-            // Expected during graceful application shutdown.
         }
         finally
         {

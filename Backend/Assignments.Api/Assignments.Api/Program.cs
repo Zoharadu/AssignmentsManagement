@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Assignments.Api.BackgroundServices;
+using Assignments.Api.Configuration;
 using Assignments.Api.Middleware;
 using Assignments.Api.Options;
 using Assignments.Core.Interfaces;
@@ -46,6 +47,9 @@ builder.Services.AddProblemDetails(options =>
     };
 });
 
+builder.Services.AddConfiguredCors(builder.Configuration);
+builder.Services.AddJwtSecurity();
+
 builder.Services
     .AddOptions<ArchiveSettings>()
     .Bind(builder.Configuration.GetSection(ArchiveSettings.SectionName))
@@ -67,8 +71,7 @@ builder.Services.AddScoped<IArchiveService, ArchiveService>();
 builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.Services.AddHostedService<AssignmentArchiveWorker>();
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddApiDocumentation();
 
 var app = builder.Build();
 
@@ -82,6 +85,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseRouting();
+app.UseCors(PolicyNames.AngularClient);
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

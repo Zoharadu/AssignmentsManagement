@@ -1,5 +1,7 @@
+using Assignments.Api.Configuration;
 using Assignments.Core.DTOs;
 using Assignments.Core.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Assignments.Api.Controllers;
@@ -33,8 +35,11 @@ public sealed class AssignmentsController(IAssignmentService assignmentService) 
     }
 
     [HttpGet("completed")]
+    [Authorize(Policy = PolicyNames.MoagEmail)]
     [ProducesResponseType(typeof(IReadOnlyList<AssignmentResponseDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<IReadOnlyList<AssignmentResponseDto>>> GetCompleted(
         [FromQuery] bool includeArchived = false,
