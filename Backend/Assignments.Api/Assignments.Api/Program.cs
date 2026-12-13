@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Assignments.Api.BackgroundServices;
 using Assignments.Api.Configuration;
+using Assignments.Api.Data;
 using Assignments.Api.Middleware;
 using Assignments.Api.Options;
 using Assignments.Core.Interfaces;
@@ -58,6 +59,10 @@ builder.Services
         "ArchiveSettings:CheckIntervalMinutes must be greater than zero.")
     .ValidateOnStart();
 
+builder.Services
+    .AddOptions<SeedDataSettings>()
+    .Bind(builder.Configuration.GetSection(SeedDataSettings.SectionName));
+
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' was not found.");
 
@@ -68,12 +73,15 @@ builder.Services.AddScoped<ITaskTypeRepository, TaskTypeRepository>();
 builder.Services.AddScoped<IAssignmentService, AssignmentService>();
 builder.Services.AddScoped<ITaskTypeService, TaskTypeService>();
 builder.Services.AddScoped<IArchiveService, ArchiveService>();
+builder.Services.AddScoped<DevelopmentDataSeeder>();
 builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.Services.AddHostedService<AssignmentArchiveWorker>();
 
 builder.Services.AddApiDocumentation();
 
 var app = builder.Build();
+
+await app.SeedDevelopmentDataAsync();
 
 app.UseExceptionHandler();
 
