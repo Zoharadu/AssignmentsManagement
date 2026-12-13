@@ -1,4 +1,5 @@
 using Assignments.Core.Interfaces;
+using Assignments.Core.Services;
 using Assignments.Infrastructure.Persistence;
 using Assignments.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,9 @@ builder.Services.AddDbContext<AssignmentsDbContext>(options =>
     options.UseSqlite(connectionString));
 builder.Services.AddScoped<IAssignmentRepository, AssignmentRepository>();
 builder.Services.AddScoped<ITaskTypeRepository, TaskTypeRepository>();
+builder.Services.AddScoped<IAssignmentService, AssignmentService>();
+builder.Services.AddScoped<ITaskTypeService, TaskTypeService>();
+builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
