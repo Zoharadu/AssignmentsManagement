@@ -1,4 +1,6 @@
+using Assignments.Core.Interfaces;
 using Assignments.Infrastructure.Persistence;
+using Assignments.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +12,8 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 
 builder.Services.AddDbContext<AssignmentsDbContext>(options =>
     options.UseSqlite(connectionString));
+builder.Services.AddScoped<IAssignmentRepository, AssignmentRepository>();
+builder.Services.AddScoped<ITaskTypeRepository, TaskTypeRepository>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
