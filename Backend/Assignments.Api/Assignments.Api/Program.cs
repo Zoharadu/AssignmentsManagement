@@ -1,5 +1,8 @@
 using System.Diagnostics;
+using Assignments.Api.BackgroundServices;
+using Assignments.Api.Configuration;
 using Assignments.Api.Middleware;
+using Assignments.Api.Options;
 using Assignments.Core.Interfaces;
 using Assignments.Core.Services;
 using Assignments.Infrastructure.Persistence;
@@ -44,6 +47,17 @@ builder.Services.AddProblemDetails(options =>
     };
 });
 
+builder.Services.AddConfiguredCors(builder.Configuration);
+builder.Services.AddJwtSecurity();
+
+builder.Services
+    .AddOptions<ArchiveSettings>()
+    .Bind(builder.Configuration.GetSection(ArchiveSettings.SectionName))
+    .Validate(
+        settings => settings.CheckIntervalMinutes > 0,
+        "ArchiveSettings:CheckIntervalMinutes must be greater than zero.")
+    .ValidateOnStart();
+
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' was not found.");
 
@@ -53,10 +67,11 @@ builder.Services.AddScoped<IAssignmentRepository, AssignmentRepository>();
 builder.Services.AddScoped<ITaskTypeRepository, TaskTypeRepository>();
 builder.Services.AddScoped<IAssignmentService, AssignmentService>();
 builder.Services.AddScoped<ITaskTypeService, TaskTypeService>();
+builder.Services.AddScoped<IArchiveService, ArchiveService>();
 builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
+builder.Services.AddHostedService<AssignmentArchiveWorker>();
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddApiDocumentation();
 
 var app = builder.Build();
 
@@ -70,6 +85,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseRouting();
+app.UseCors(PolicyNames.AngularClient);
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
