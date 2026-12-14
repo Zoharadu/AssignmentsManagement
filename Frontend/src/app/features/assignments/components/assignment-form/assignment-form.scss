@@ -17,6 +17,11 @@
   gap: var(--space-4);
 }
 
+.date-input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 0.45;
+}
+
 .description-field textarea {
   min-height: 7rem;
   resize: vertical;
