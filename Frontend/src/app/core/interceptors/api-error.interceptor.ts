@@ -30,10 +30,12 @@ function getFriendlyMessage(
   switch (status) {
     case 0:
       return 'לא ניתן להתחבר לשרת. בדקו את החיבור ונסו שוב.';
-    case 400:
-      return isValidationProblem(problemDetails)
+    case 400: {
+      const businessValidationMessage = getBusinessValidationMessage(problemDetails?.detail);
+      return businessValidationMessage ?? (isValidationProblem(problemDetails)
         ? 'חלק מהפרטים אינם תקינים. בדקו את השדות ונסו שוב.'
-        : 'הבקשה מכילה פרטים שאינם תקינים.';
+        : 'הבקשה מכילה פרטים שאינם תקינים.');
+    }
     case 401:
       return 'נדרשת הזדהות כדי לגשת למשאב זה.';
     case 403:
@@ -46,6 +48,19 @@ function getFriendlyMessage(
       return 'אירעה שגיאה בלתי צפויה. נסו שוב מאוחר יותר.';
     default:
       return 'לא ניתן היה להשלים את הבקשה. נסו שוב.';
+  }
+}
+
+function getBusinessValidationMessage(detail: string | undefined): string | null {
+  switch (detail) {
+    case "Start date cannot be before today's date in Israel.":
+      return 'תאריך ההתחלה חייב להיות היום או תאריך עתידי.';
+    case 'An assignment cannot be completed before its start date.':
+      return 'לא ניתן להשלים את המשימה לפני תאריך ההתחלה שלה.';
+    case 'A completed assignment cannot start after its completion date.':
+      return 'תאריך ההתחלה אינו יכול להיות מאוחר מתאריך הסיום.';
+    default:
+      return null;
   }
 }
 

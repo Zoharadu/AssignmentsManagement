@@ -57,12 +57,22 @@
     <ng-container matColumnDef="completed">
       <th mat-header-cell *matHeaderCellDef>הושלמה</th>
       <td mat-cell *matCellDef="let assignment">
-        <mat-checkbox
-          [checked]="requestedStatus(assignment)"
-          [disabled]="isBusy(assignment.id)"
-          [attr.aria-label]="'בחירת סטטוס השלמה עבור ' + assignment.name"
-          (change)="onStatusDraftChange(assignment.id, $event)"
-        />
+        <span
+          class="completion-control"
+          [matTooltip]="completionTooltip(assignment)"
+          [matTooltipDisabled]="!isCompletionBlocked(assignment)"
+        >
+          <mat-checkbox
+            [checked]="requestedStatus(assignment)"
+            [disabled]="isBusy(assignment.id) || isCompletionBlocked(assignment)"
+            [attr.aria-label]="
+              isCompletionBlocked(assignment)
+                ? 'לא ניתן להשלים את ' + assignment.name + ' לפני תאריך ההתחלה שלה'
+                : 'בחירת סטטוס השלמה עבור ' + assignment.name
+            "
+            (change)="onStatusDraftChange(assignment.id, $event)"
+          />
+        </span>
       </td>
     </ng-container>
 

@@ -28,12 +28,14 @@
         class="date-input"
         formControlName="startDate"
         [matDatepicker]="startDatePicker"
+        [min]="minimumStartDate"
         placeholder="14/12/2026"
         autocomplete="off"
         inputmode="numeric"
         maxlength="10"
         dir="ltr"
         (input)="formatStartDateInput($event)"
+        (blur)="normalizeStartDateInput($event)"
       />
       <mat-datepicker-toggle
         matIconSuffix
@@ -48,6 +50,13 @@
         form.controls.startDate.hasError('matDatepickerParse')
       ) {
         <mat-error>יש להזין תאריך תקין בפורמט יום/חודש/שנה.</mat-error>
+      } @else if (
+        form.controls.startDate.hasError('startDateInPast') ||
+        form.controls.startDate.hasError('matDatepickerMin')
+      ) {
+        <mat-error>תאריך ההתחלה חייב להיות היום או תאריך עתידי.</mat-error>
+      } @else if (form.controls.startDate.hasError('startDateAfterCompletion')) {
+        <mat-error>תאריך ההתחלה אינו יכול להיות מאוחר מתאריך הסיום.</mat-error>
       }
     </mat-form-field>
 

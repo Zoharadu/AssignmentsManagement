@@ -21,6 +21,7 @@ import { MatInput } from '@angular/material/input';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSelect } from '@angular/material/select';
 
+import { getIsraelDateOnly } from '../../../../core/dates/israel-business-date';
 import { Assignment, CreateAssignmentRequest, DateOnlyString } from '../../models/assignment.model';
 import { getTaskTypeDisplayName, TaskType } from '../../models/task-type.model';
 
@@ -74,12 +75,36 @@ export function formatDateOnly(date: Date): DateOnlyString {
 }
 
 export function formatDateInputValue(value: string): string {
-  const completeDateParts = /^\s*(\d{1,2})\D+(\d{1,2})\D+(\d{4})\s*$/.exec(value);
+  const separatedDateParts = /^\s*(\d{1,2})\D+(\d{1,2})\D+(\d{1,4})\s*$/.exec(value);
 
-  if (completeDateParts) {
-    const day = completeDateParts[1].padStart(2, '0');
-    const month = completeDateParts[2].padStart(2, '0');
-    return `${day}/${month}/${completeDateParts[3]}`;
+  if (separatedDateParts) {
+    return `${separatedDateParts[1]}/${separatedDateParts[2]}/${separatedDateParts[3]}`;
+  }
+
+  if (value.includes('/')) {
+    const parts = value.split('/').slice(0, 3);
+    const day = parts[0].replace(/\D/g, '').slice(0, 2);
+    const month = (parts[1] ?? '').replace(/\D/g, '').slice(0, 2);
+    const year = (parts[2] ?? '').replace(/\D/g, '').slice(0, 4);
+    let formattedValue = day;
+
+    if (parts.length > 1 || day.length === 2) {
+      formattedValue += '/';
+    }
+
+    if (parts.length > 1) {
+      formattedValue += month;
+    }
+
+    if (parts.length > 2 || (parts.length === 2 && month.length === 2)) {
+      formattedValue += '/';
+    }
+
+    if (parts.length > 2) {
+      formattedValue += year;
+    }
+
+    return formattedValue;
   }
 
   const digits = value.replace(/\D/g, '').slice(0, 8);
@@ -101,6 +126,18 @@ export function formatDateInputValue(value: string): string {
   }
 
   return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+}
+
+export function normalizeDateInputValue(value: string): string {
+  const completeDateParts = /^\s*(\d{1,2})\D+(\d{1,2})\D+(\d{4})\s*$/.exec(value);
+
+  if (!completeDateParts) {
+    return formatDateInputValue(value);
+  }
+
+  const day = completeDateParts[1].padStart(2, '0');
+  const month = completeDateParts[2].padStart(2, '0');
+  return `${day}/${month}/${completeDateParts[3]}`;
 }
 
 @Component({
@@ -147,6 +184,36 @@ export class AssignmentFormComponent {
       ? null
       : { unavailableTaskType: true };
   };
+  private readonly startDateBusinessValidator: ValidatorFn = (
+    control: AbstractControl,
+  ): ValidationErrors | null => {
+    const value: unknown = control.value;
+
+    if (!(value instanceof Date) || Number.isNaN(value.getTime())) {
+      return null;
+    }
+
+    const startDate = formatDateOnly(value);
+    const assignment = this.assignment();
+
+    if (assignment && startDate === assignment.startDate) {
+      return null;
+    }
+
+    if (startDate < getIsraelDateOnly()) {
+      return { startDateInPast: true };
+    }
+
+    if (assignment?.isCompleted && assignment.endDate) {
+      const endTimestamp = new Date(assignment.endDate);
+
+      if (!Number.isNaN(endTimestamp.getTime()) && startDate > getIsraelDateOnly(endTimestamp)) {
+        return { startDateAfterCompletion: true };
+      }
+    }
+
+    return null;
+  };
 
   readonly form = new FormGroup({
     name: new FormControl('', {
@@ -158,7 +225,7 @@ export class AssignmentFormComponent {
       ],
     }),
     startDate: new FormControl<Date | null>(null, {
-      validators: [Validators.required, validDateValidator],
+      validators: [Validators.required, validDateValidator, this.startDateBusinessValidator],
     }),
     taskTypeId: new FormControl<number | null>(null, {
       validators: [Validators.required, this.availableTaskTypeValidator],
@@ -174,6 +241,9 @@ export class AssignmentFormComponent {
   protected readonly getTaskTypeDisplayName = getTaskTypeDisplayName;
   protected readonly maxNameLength = maxNameLength;
   protected readonly maxDescriptionLength = maxDescriptionLength;
+  protected get minimumStartDate(): Date | null {
+    return this.isEditing() ? null : parseDateOnly(getIsraelDateOnly());
+  }
 
   constructor() {
     effect(() => {
@@ -217,6 +287,22 @@ export class AssignmentFormComponent {
 
     const nextCaretPosition = this.findDateInputCaret(formattedValue, digitCountBeforeCaret);
     input.setSelectionRange(nextCaretPosition, nextCaretPosition);
+  }
+
+  protected normalizeStartDateInput(event: FocusEvent): void {
+    if (!(event.target instanceof HTMLInputElement)) {
+      return;
+    }
+
+    const input = event.target;
+    const normalizedValue = normalizeDateInputValue(input.value);
+
+    if (normalizedValue === input.value) {
+      return;
+    }
+
+    input.value = normalizedValue;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
   protected submit(): void {
@@ -267,6 +353,7 @@ export class AssignmentFormComponent {
     );
     this.form.markAsPristine();
     this.form.markAsUntouched();
+    this.form.controls.startDate.updateValueAndValidity({ emitEvent: false });
   }
 
   private findDateInputCaret(value: string, digitCount: number): number {

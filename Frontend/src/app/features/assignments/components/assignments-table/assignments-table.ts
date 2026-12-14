@@ -6,6 +6,7 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltip } from '@angular/material/tooltip';
 
+import { getIsraelDateOnly } from '../../../../core/dates/israel-business-date';
 import { Assignment } from '../../models/assignment.model';
 import { getTaskTypeDisplayName } from '../../models/task-type.model';
 
@@ -65,6 +66,16 @@ export class AssignmentsTableComponent {
 
   protected isBusy(assignmentId: number): boolean {
     return this.busyAssignmentIds().has(assignmentId);
+  }
+
+  protected isCompletionBlocked(assignment: Assignment): boolean {
+    return !assignment.isCompleted && assignment.startDate > getIsraelDateOnly();
+  }
+
+  protected completionTooltip(assignment: Assignment): string {
+    return this.isCompletionBlocked(assignment)
+      ? 'לא ניתן להשלים את המשימה לפני תאריך ההתחלה שלה.'
+      : '';
   }
 
   protected onStatusDraftChange(assignmentId: number, event: MatCheckboxChange): void {
