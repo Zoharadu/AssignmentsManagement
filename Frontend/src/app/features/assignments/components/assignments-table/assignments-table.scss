@@ -124,10 +124,39 @@ td.mat-mdc-cell {
   display: block;
 }
 
+.action-button:not(:disabled):hover {
+  background: var(--color-light-background);
+}
+
+.pending-status-button:not(:disabled) {
+  background: var(--color-pastel-blue);
+  box-shadow: inset 0 0 0 1px var(--color-accent-blue);
+}
+
+.pending-status-button:not(:disabled):hover {
+  background: color-mix(in srgb, var(--color-pastel-blue) 78%, var(--color-white));
+}
+
 .delete-button:not(:disabled) {
   background: var(--color-soft-pink);
 }
 
-tbody tr:hover {
+tr.mat-mdc-row.completed-row:not(.archived-row) {
+  background: color-mix(in srgb, var(--color-pastel-blue) 28%, var(--color-white));
+}
+
+tr.mat-mdc-row.completed-row .task-name {
+  text-decoration-line: line-through;
+  text-decoration-color: var(--color-accent-blue);
+  text-decoration-thickness: 1px;
+}
+
+tr.mat-mdc-row.archived-row {
+  background: color-mix(in srgb, var(--color-soft-pink) 35%, var(--color-white));
+}
+
+tbody tr:hover,
+tr.mat-mdc-row.completed-row:hover,
+tr.mat-mdc-row.archived-row:hover {
   background: var(--color-light-background);
 }

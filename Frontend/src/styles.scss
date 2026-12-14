@@ -42,6 +42,18 @@ a {
   outline-offset: 3px;
 }
 
+.mat-mdc-snack-bar-container.success-snackbar {
+  --mat-snack-bar-button-color: var(--color-dusty-rose);
+  --mat-snack-bar-container-color: var(--color-pastel-blue);
+  --mat-snack-bar-supporting-text-color: var(--color-text);
+}
+
+.mat-mdc-snack-bar-container.error-snackbar {
+  --mat-snack-bar-button-color: var(--color-text);
+  --mat-snack-bar-container-color: var(--color-soft-pink);
+  --mat-snack-bar-supporting-text-color: var(--color-text);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

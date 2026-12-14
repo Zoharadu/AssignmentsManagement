@@ -189,6 +189,7 @@ export class AssignmentEditorPage {
     this.snackBar.open(message, 'סגירה', {
       duration: 3500,
       horizontalPosition: 'start',
+      panelClass: ['success-snackbar'],
       verticalPosition: 'bottom',
     });
   }
@@ -197,6 +198,7 @@ export class AssignmentEditorPage {
     this.snackBar.open(message, 'סגירה', {
       duration: 6000,
       horizontalPosition: 'start',
+      panelClass: ['error-snackbar'],
       verticalPosition: 'bottom',
     });
   }

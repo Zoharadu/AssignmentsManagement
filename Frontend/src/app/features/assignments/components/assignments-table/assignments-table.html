@@ -82,8 +82,11 @@
           <button
             mat-icon-button
             class="action-button"
+            [class.pending-status-button]="isStatusChanged(assignment)"
             type="button"
-            matTooltip="עדכון סטטוס"
+            [matTooltip]="
+              isStatusChanged(assignment) ? 'שמירת שינוי הסטטוס' : 'לא בוצע שינוי בסטטוס'
+            "
             [attr.aria-label]="'עדכון סטטוס עבור ' + assignment.name"
             [disabled]="!isStatusChanged(assignment) || isBusy(assignment.id)"
             (click)="requestStatusUpdate(assignment)"
@@ -147,6 +150,11 @@
     </ng-container>
 
     <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    <tr
+      mat-row
+      *matRowDef="let row; columns: displayedColumns"
+      [class.completed-row]="row.isCompleted"
+      [class.archived-row]="row.isArchived"
+    ></tr>
   </table>
 </div>

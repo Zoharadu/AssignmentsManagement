@@ -26,31 +26,66 @@ public sealed class DevelopmentDataSeeder(
 
         var definitions = CreateDefinitions();
         var taskTypeIds = await GetTaskTypeIdsAsync(cancellationToken);
-        var seedNames = definitions.Select(definition => definition.Name).ToArray();
-        var existingNames = await dbContext.Assignments
-            .AsNoTracking()
-            .Where(assignment => seedNames.Contains(assignment.Name))
-            .Select(assignment => assignment.Name)
-            .ToListAsync(cancellationToken);
-        var existingNameSet = existingNames.ToHashSet(StringComparer.Ordinal);
-        var utcNow = timeProvider.GetUtcNow().UtcDateTime;
-        var assignmentsToAdd = definitions
-            .Where(definition => !existingNameSet.Contains(definition.Name))
-            .Select(definition => CreateAssignment(definition, taskTypeIds, utcNow))
+        var recognizedNames = definitions
+            .SelectMany(definition => new[] { definition.Name, definition.LegacyName })
+            .Distinct(StringComparer.Ordinal)
             .ToArray();
+        var existingAssignments = await dbContext.Assignments
+            .Where(assignment => recognizedNames.Contains(assignment.Name))
+            .ToListAsync(cancellationToken);
+        var existingNameSet = existingAssignments
+            .Select(assignment => assignment.Name)
+            .ToHashSet(StringComparer.Ordinal);
+        var utcNow = timeProvider.GetUtcNow().UtcDateTime;
+        var assignmentsToAdd = new List<Assignment>();
+        var localizedAssignments = 0;
 
-        if (assignmentsToAdd.Length == 0)
+        foreach (var definition in definitions)
+        {
+            if (existingNameSet.Contains(definition.Name))
+            {
+                continue;
+            }
+
+            var legacyAssignment = existingAssignments.FirstOrDefault(
+                assignment => assignment.Name == definition.LegacyName);
+
+            if (legacyAssignment is not null)
+            {
+                legacyAssignment.UpdateDetails(
+                    definition.Name,
+                    legacyAssignment.StartDate,
+                    legacyAssignment.TaskTypeId,
+                    definition.Description,
+                    legacyAssignment.IsRecurring,
+                    utcNow);
+                existingNameSet.Add(definition.Name);
+                localizedAssignments++;
+                continue;
+            }
+
+            assignmentsToAdd.Add(CreateAssignment(definition, taskTypeIds, utcNow));
+            existingNameSet.Add(definition.Name);
+        }
+
+        if (assignmentsToAdd.Count == 0 && localizedAssignments == 0)
         {
             logger.LogInformation("Development seed data is already present.");
             return;
         }
 
-        dbContext.Assignments.AddRange(assignmentsToAdd);
+        if (assignmentsToAdd.Count > 0)
+        {
+            dbContext.Assignments.AddRange(assignmentsToAdd);
+        }
+
         await dbContext.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation(
-            "Development seed data completed. AddedAssignments: {AddedAssignments}.",
-            assignmentsToAdd.Length);
+            "Development seed data completed. AddedAssignments: {AddedAssignments}, " +
+            "LocalizedAssignments: {LocalizedAssignments}.",
+            assignmentsToAdd.Count,
+            localizedAssignments);
     }
 
     private async Task<IReadOnlyDictionary<string, int>> GetTaskTypeIdsAsync(
@@ -114,28 +149,32 @@ public sealed class DevelopmentDataSeeder(
         return
         [
             new(
+                "קביעת בדיקת בריאות שנתית",
                 "Demo - Schedule annual health check",
                 "Personal",
                 -2,
                 10,
-                "Book a routine checkup and prepare a list of questions.",
+                "לתאם בדיקה שגרתית ולהכין מראש רשימת שאלות לרופא.",
                 false),
             new(
+                "תכנון ארוחות לשבוע",
                 "Demo - Plan weekly meals",
                 "Personal",
                 1,
                 3,
-                "Create a balanced meal plan and grocery list for the coming week.",
+                "להכין תפריט מאוזן ורשימת קניות לשבוע הקרוב.",
                 true),
             new(
+                "ניקיון הבית בסוף השבוע",
                 "Demo - Complete weekend home cleaning",
                 "Personal",
                 -5,
                 12,
-                "Clean the kitchen, living room, and workspace.",
+                "לנקות את המטבח, הסלון ופינת העבודה.",
                 true,
                 CompletedDaysAgo: 2),
             new(
+                "חידוש השאלת ספרים מהספרייה",
                 "Demo - Renew library books",
                 "Personal",
                 -10,
@@ -144,15 +183,17 @@ public sealed class DevelopmentDataSeeder(
                 false,
                 CompletedDaysAgo: 0),
             new(
+                "סידור מסמכי המס מהשנה שעברה",
                 "Demo - Organize last year's tax documents",
                 "Personal",
                 -50,
                 70,
-                "Sort receipts and statements into labeled folders.",
+                "למיין קבלות ודוחות לתיקיות מסודרות לפי נושא.",
                 false,
                 CompletedDaysAgo: 35,
                 ArchivedDaysAgo: 25),
             new(
+                "מסירת בגדים שאינם בשימוש",
                 "Demo - Donate unused clothes",
                 "Personal",
                 -30,
@@ -161,23 +202,26 @@ public sealed class DevelopmentDataSeeder(
                 false,
                 ArchivedDaysAgo: 10),
             new(
+                "שחזור גיבוי התמונות המשפחתיות",
                 "Demo - Restore family photo backup",
                 "Personal",
                 -40,
                 60,
-                "Verify the restored archive and keep it available for reference.",
+                "לוודא שהגיבוי שוחזר במלואו ולשמור אותו זמין לעיון.",
                 false,
                 CompletedDaysAgo: 20,
                 ArchivedDaysAgo: 12,
                 RestoredDaysAgo: 2),
             new(
+                "הכנת סדר יום לפגישת פתיחת הפרויקט",
                 "Demo - Prepare project kickoff agenda",
                 "Work",
                 5,
                 4,
-                "Outline goals, responsibilities, milestones, and open questions.",
+                "לרכז מטרות, תחומי אחריות, אבני דרך ושאלות פתוחות.",
                 false),
             new(
+                "סקירת סדרי העדיפויות של הצוות",
                 "Demo - Review team priorities",
                 "Work",
                 -3,
@@ -185,53 +229,60 @@ public sealed class DevelopmentDataSeeder(
                 null,
                 true),
             new(
+                "הגשת דוח ההוצאות החודשי",
                 "Demo - Submit monthly expense report",
                 "Work",
                 -8,
                 15,
-                "Attach receipts and verify each expense category.",
+                "לצרף קבלות ולבדוק שכל הוצאה משויכת לקטגוריה המתאימה.",
                 true,
                 CompletedDaysAgo: 1),
             new(
+                "סיכום ישיבת הרטרוספקטיבה",
                 "Demo - Finalize sprint retrospective notes",
                 "Work",
                 -9,
                 18,
-                "Summarize action items and assign owners for follow-up.",
+                "לסכם משימות המשך ולהגדיר אחראים לביצוע.",
                 true,
                 CompletedDaysAgo: 7),
             new(
+                "פרסום דוח הביצועים הרבעוני",
                 "Demo - Publish quarterly performance report",
                 "Work",
                 -40,
                 55,
-                "Share the approved report with department stakeholders.",
+                "להפיץ את הדוח המאושר לבעלי העניין במחלקה.",
                 true,
                 CompletedDaysAgo: 25,
                 ArchivedDaysAgo: 15),
             new(
+                "העברת תיעוד מיושן לארכיון",
                 "Demo - Retire obsolete documentation",
                 "Work",
                 -20,
                 35,
-                "Move outdated process documents to the archive.",
+                "להעביר מסמכי תהליך שאינם עדכניים לארכיון.",
                 false,
                 ArchivedDaysAgo: 5),
             new(
+                "תיאום פגישת עדכון עם בעלי עניין",
                 "Demo - Schedule stakeholder sync",
                 "Work",
                 14,
                 2,
-                "Coordinate a time and prepare a concise progress update.",
+                "לתאם מועד ולהכין עדכון התקדמות קצר וממוקד.",
                 true),
             new(
+                "קריאת פרק בנושא מערכות מבוזרות",
                 "Demo - Read distributed systems chapter",
                 "Study",
                 3,
                 5,
-                "Read the chapter and summarize the main consistency models.",
+                "לקרוא את הפרק ולסכם את מודלי העקביות המרכזיים.",
                 false),
             new(
+                "תרגול אוצר מילים בספרדית",
                 "Demo - Practice Spanish vocabulary",
                 "Study",
                 -1,
@@ -239,14 +290,16 @@ public sealed class DevelopmentDataSeeder(
                 null,
                 true),
             new(
+                "פתרון תרגילי נרמול מסדי נתונים",
                 "Demo - Complete database normalization exercises",
                 "Study",
                 -6,
                 16,
-                "Solve exercises covering first through third normal form.",
+                "לפתור תרגילים בנושאי צורות נורמליות ראשונה עד שלישית.",
                 false,
                 CompletedDaysAgo: 3),
             new(
+                "צפייה בהרצאה על ארכיטקטורת ענן",
                 "Demo - Watch cloud architecture lecture",
                 "Study",
                 -8,
@@ -255,15 +308,17 @@ public sealed class DevelopmentDataSeeder(
                 true,
                 CompletedDaysAgo: 6),
             new(
+                "הגשת מטלה באלגוריתמים",
                 "Demo - Submit algorithms assignment",
                 "Study",
                 -55,
                 75,
-                "Review the final solution and submission receipt.",
+                "לעבור על הפתרון הסופי ולוודא שהתקבל אישור הגשה.",
                 false,
                 CompletedDaysAgo: 40,
                 ArchivedDaysAgo: 25),
             new(
+                "ארכוב סיכומי הסמסטר הקודם",
                 "Demo - Archive last semester notes",
                 "Study",
                 -50,
@@ -276,6 +331,7 @@ public sealed class DevelopmentDataSeeder(
 
     private sealed record AssignmentSeedDefinition(
         string Name,
+        string LegacyName,
         string TaskTypeName,
         int StartDayOffset,
         int CreatedDaysAgo,
