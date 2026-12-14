@@ -6,7 +6,7 @@ export const routes: Routes = [
     title: 'משימות | מערכת ניהול משימות',
     loadComponent: () =>
       import('./features/assignments/pages/assignment-list-page/assignment-list-page').then(
-        (component) => component.AssignmentListPage,
+        (component) => component.AssignmentsPageComponent,
       ),
   },
   {

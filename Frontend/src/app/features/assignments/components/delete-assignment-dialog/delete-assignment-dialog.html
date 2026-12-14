@@ -1,0 +1,15 @@
+<h2 mat-dialog-title>מחיקת משימה</h2>
+
+<mat-dialog-content>
+  <p>
+    האם למחוק את המשימה <strong>״{{ assignment.name }}״</strong>?
+  </p>
+  <p class="warning-text">לא ניתן לבטל את המחיקה לאחר אישורה.</p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [mat-dialog-close]="false">ביטול</button>
+  <button mat-flat-button class="confirm-delete-button" type="button" [mat-dialog-close]="true">
+    מחיקה
+  </button>
+</mat-dialog-actions>

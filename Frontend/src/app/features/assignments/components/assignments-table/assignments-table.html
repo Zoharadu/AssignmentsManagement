@@ -1,0 +1,152 @@
+<div class="table-scroll" role="region" aria-label="טבלת המשימות" tabindex="0">
+  <table
+    mat-table
+    class="assignments-table"
+    [dataSource]="assignments()"
+    [trackBy]="trackByAssignmentId"
+  >
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef>מזהה</th>
+      <td mat-cell *matCellDef="let assignment">{{ assignment.id }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="taskType">
+      <th mat-header-cell *matHeaderCellDef>סוג</th>
+      <td mat-cell *matCellDef="let assignment">
+        <span class="tag type-tag">{{ getTaskTypeDisplayName(assignment.taskTypeName) }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef>שם המשימה</th>
+      <td mat-cell *matCellDef="let assignment">
+        <span class="task-name" [matTooltip]="assignment.name">{{ assignment.name }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="description">
+      <th mat-header-cell *matHeaderCellDef>תיאור</th>
+      <td mat-cell *matCellDef="let assignment">
+        <span
+          class="description"
+          [matTooltip]="descriptionText(assignment.description)"
+          [matTooltipDisabled]="!assignment.description"
+        >
+          {{ descriptionText(assignment.description) }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="startDate">
+      <th mat-header-cell *matHeaderCellDef>תאריך התחלה</th>
+      <td mat-cell *matCellDef="let assignment">{{ formatDate(assignment.startDate) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="endDate">
+      <th mat-header-cell *matHeaderCellDef>תאריך סיום</th>
+      <td mat-cell *matCellDef="let assignment">{{ formatDate(assignment.endDate) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="recurring">
+      <th mat-header-cell *matHeaderCellDef>מחזורית</th>
+      <td mat-cell *matCellDef="let assignment">
+        <span class="tag">{{ assignment.isRecurring ? 'כן' : 'לא' }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="completed">
+      <th mat-header-cell *matHeaderCellDef>הושלמה</th>
+      <td mat-cell *matCellDef="let assignment">
+        <mat-checkbox
+          [checked]="requestedStatus(assignment)"
+          [disabled]="isBusy(assignment.id)"
+          [attr.aria-label]="'בחירת סטטוס השלמה עבור ' + assignment.name"
+          (change)="onStatusDraftChange(assignment.id, $event)"
+        />
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="archived">
+      <th mat-header-cell *matHeaderCellDef>ארכיון</th>
+      <td mat-cell *matCellDef="let assignment">
+        <span class="tag" [class.archived-tag]="assignment.isArchived">
+          {{ assignment.isArchived ? 'בארכיון' : 'פעילה' }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>פעולות</th>
+      <td mat-cell *matCellDef="let assignment">
+        <div class="row-actions">
+          <button
+            mat-icon-button
+            class="action-button"
+            type="button"
+            matTooltip="עדכון סטטוס"
+            [attr.aria-label]="'עדכון סטטוס עבור ' + assignment.name"
+            [disabled]="!isStatusChanged(assignment) || isBusy(assignment.id)"
+            (click)="requestStatusUpdate(assignment)"
+          >
+            <img ngSrc="icons/save.svg" width="18" height="18" alt="" aria-hidden="true" />
+          </button>
+
+          <button
+            mat-icon-button
+            class="action-button"
+            type="button"
+            matTooltip="עריכת משימה"
+            [attr.aria-label]="'עריכת המשימה ' + assignment.name"
+            [disabled]="isBusy(assignment.id)"
+            (click)="editRequested.emit(assignment)"
+          >
+            <img ngSrc="icons/edit.svg" width="18" height="18" alt="" aria-hidden="true" />
+          </button>
+
+          <button
+            mat-icon-button
+            class="action-button delete-button"
+            type="button"
+            matTooltip="מחיקת משימה"
+            [attr.aria-label]="'מחיקת המשימה ' + assignment.name"
+            [disabled]="isBusy(assignment.id)"
+            (click)="deleteRequested.emit(assignment)"
+          >
+            <img ngSrc="icons/delete.svg" width="18" height="18" alt="" aria-hidden="true" />
+          </button>
+
+          <button
+            mat-icon-button
+            class="action-button"
+            type="button"
+            [matTooltip]="assignment.isArchived ? 'שחזור משימה' : 'העברה לארכיון'"
+            [attr.aria-label]="
+              (assignment.isArchived ? 'שחזור המשימה ' : 'העברת המשימה לארכיון ') + assignment.name
+            "
+            [disabled]="isBusy(assignment.id)"
+            (click)="
+              assignment.isArchived
+                ? restoreRequested.emit(assignment)
+                : archiveRequested.emit(assignment)
+            "
+          >
+            <img
+              [ngSrc]="assignment.isArchived ? 'icons/restore.svg' : 'icons/archive.svg'"
+              width="18"
+              height="18"
+              alt=""
+              aria-hidden="true"
+            />
+          </button>
+
+          @if (isBusy(assignment.id)) {
+            <mat-progress-spinner mode="indeterminate" [diameter]="18" aria-label="הפעולה מתבצעת" />
+          }
+        </div>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+  </table>
+</div>

@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+
+mat-dialog-content p {
+  margin-block: 0 var(--space-3);
+  line-height: 1.6;
+}
+
+.warning-text {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+mat-dialog-actions button {
+  --mat-button-filled-container-shape: var(--radius-medium);
+  --mat-button-text-container-shape: var(--radius-medium);
+}
+
+.confirm-delete-button {
+  --mat-button-filled-container-color: var(--color-soft-pink);
+  --mat-button-filled-label-text-color: var(--color-text);
+}

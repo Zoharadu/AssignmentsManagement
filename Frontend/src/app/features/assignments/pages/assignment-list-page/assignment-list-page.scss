@@ -1,6 +1,6 @@
 .assignment-page {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-5);
 }
 
 .page-header {
@@ -34,10 +34,6 @@
   --mat-button-filled-container-shape: var(--radius-medium);
 }
 
-.new-assignment-button img {
-  flex: 0 0 auto;
-}
-
 .tasks-surface {
   min-height: 22rem;
   overflow: hidden;
@@ -57,32 +53,53 @@
   background: var(--color-light-background);
 }
 
-.surface-header h2 {
+.surface-header h2,
+.state-panel h2 {
   margin: 0;
   font-family: var(--font-family-heading);
   font-size: 1rem;
   font-weight: 700;
 }
 
-.surface-placeholder {
+.state-panel,
+.surface-state {
   display: grid;
-  min-height: 18rem;
   align-content: center;
   justify-items: center;
-  padding: var(--space-6);
+  padding: var(--space-8) var(--space-6);
   text-align: center;
 }
 
-.surface-placeholder h3 {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 650;
+.state-panel {
+  min-height: 20rem;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-large);
+  background: var(--color-white);
 }
 
-.surface-placeholder p {
+.surface-state {
+  min-height: 17rem;
+}
+
+.state-panel p,
+.surface-state p {
   margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.surface-state h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.error-panel {
+  border-inline-start: 3px solid var(--color-soft-pink);
+}
+
+.error-panel button {
+  margin-block-start: var(--space-5);
+  --mat-button-outlined-container-shape: var(--radius-medium);
 }
 
 @media (max-width: 36rem) {
@@ -94,9 +111,5 @@
 
   .new-assignment-button {
     justify-content: center;
-  }
-
-  .tasks-surface {
-    min-height: 19rem;
   }
 }
