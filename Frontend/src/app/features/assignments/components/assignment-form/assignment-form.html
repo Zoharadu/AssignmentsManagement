@@ -1,0 +1,112 @@
+<form class="assignment-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-form-field appearance="outline" class="full-width-field">
+    <mat-label>שם המשימה</mat-label>
+    <input
+      matInput
+      formControlName="name"
+      autocomplete="off"
+      [maxlength]="maxNameLength"
+      aria-describedby="name-character-limit"
+    />
+    <mat-hint id="name-character-limit" align="end">
+      {{ form.controls.name.value.length }} מתוך {{ maxNameLength }}
+    </mat-hint>
+    @if (form.controls.name.hasError('required')) {
+      <mat-error>יש להזין שם למשימה.</mat-error>
+    } @else if (form.controls.name.hasError('whitespace')) {
+      <mat-error>שם המשימה אינו יכול להכיל רווחים בלבד.</mat-error>
+    } @else if (form.controls.name.hasError('maxlength')) {
+      <mat-error>שם המשימה יכול להכיל עד 200 תווים.</mat-error>
+    }
+  </mat-form-field>
+
+  <div class="field-row">
+    <mat-form-field appearance="outline">
+      <mat-label>תאריך התחלה</mat-label>
+      <input
+        matInput
+        formControlName="startDate"
+        [matDatepicker]="startDatePicker"
+        placeholder="14/12/2026"
+        autocomplete="off"
+        inputmode="numeric"
+        maxlength="10"
+        dir="ltr"
+        (input)="formatStartDateInput($event)"
+      />
+      <mat-datepicker-toggle
+        matIconSuffix
+        [for]="startDatePicker"
+        aria-label="פתיחת בחירת תאריך התחלה"
+      />
+      <mat-datepicker #startDatePicker />
+      @if (form.controls.startDate.hasError('required')) {
+        <mat-error>יש לבחור תאריך התחלה.</mat-error>
+      } @else if (
+        form.controls.startDate.hasError('invalidDate') ||
+        form.controls.startDate.hasError('matDatepickerParse')
+      ) {
+        <mat-error>יש להזין תאריך תקין בפורמט יום/חודש/שנה.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>סוג משימה</mat-label>
+      <mat-select formControlName="taskTypeId">
+        @for (taskType of taskTypes(); track taskType.id) {
+          <mat-option [value]="taskType.id">
+            {{ getTaskTypeDisplayName(taskType.name) }}
+          </mat-option>
+        }
+      </mat-select>
+      @if (form.controls.taskTypeId.hasError('required')) {
+        <mat-error>יש לבחור סוג משימה.</mat-error>
+      } @else if (form.controls.taskTypeId.hasError('unavailableTaskType')) {
+        <mat-error>סוג המשימה שנבחר אינו זמין.</mat-error>
+      }
+    </mat-form-field>
+  </div>
+
+  <mat-form-field appearance="outline" class="full-width-field description-field">
+    <mat-label>תיאור</mat-label>
+    <textarea
+      matInput
+      formControlName="description"
+      rows="5"
+      [maxlength]="maxDescriptionLength"
+      aria-describedby="description-character-limit"
+    ></textarea>
+    <mat-hint id="description-character-limit" align="end">
+      {{ form.controls.description.value.length }} מתוך {{ maxDescriptionLength }}
+    </mat-hint>
+    @if (form.controls.description.hasError('maxlength')) {
+      <mat-error>התיאור יכול להכיל עד 2,000 תווים.</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-checkbox formControlName="isRecurring">משימה מחזורית</mat-checkbox>
+
+  <div class="form-actions">
+    <button
+      mat-flat-button
+      type="submit"
+      [disabled]="form.invalid || isSaving() || (isEditing() && form.pristine)"
+    >
+      @if (isSaving()) {
+        <mat-progress-spinner mode="indeterminate" [diameter]="18" aria-label="שומר משימה" />
+        <span>שומר...</span>
+      } @else {
+        <span>{{ isEditing() ? 'שמירת שינויים' : 'יצירת משימה' }}</span>
+      }
+    </button>
+
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="isSaving()"
+      (click)="cancelRequested.emit()"
+    >
+      ביטול
+    </button>
+  </div>
+</form>
