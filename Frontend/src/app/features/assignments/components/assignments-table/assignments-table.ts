@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatCheckbox, MatCheckboxChange } from '@angular/material/checkbox';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
@@ -33,6 +33,7 @@ export class AssignmentsTableComponent {
   readonly assignments = input.required<readonly Assignment[]>();
   readonly statusDrafts = input.required<Readonly<Record<number, boolean>>>();
   readonly busyAssignmentIds = input.required<ReadonlySet<number>>();
+  readonly readOnly = input(false);
 
   readonly statusDraftChanged = output<AssignmentStatusChange>();
   readonly statusUpdateRequested = output<AssignmentStatusChange>();
@@ -41,18 +42,21 @@ export class AssignmentsTableComponent {
   readonly archiveRequested = output<Assignment>();
   readonly restoreRequested = output<Assignment>();
 
-  protected readonly displayedColumns = [
-    'id',
-    'taskType',
-    'name',
-    'description',
-    'startDate',
-    'endDate',
-    'recurring',
-    'completed',
-    'archived',
-    'actions',
-  ];
+  protected readonly displayedColumns = computed(() => {
+    const columns = [
+      'id',
+      'taskType',
+      'name',
+      'description',
+      'startDate',
+      'endDate',
+      'recurring',
+      'completed',
+      'archived',
+    ];
+
+    return this.readOnly() ? columns : [...columns, 'actions'];
+  });
 
   protected readonly getTaskTypeDisplayName = getTaskTypeDisplayName;
 

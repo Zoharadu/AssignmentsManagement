@@ -52,6 +52,20 @@ describe('AssignmentService', () => {
     request.flush([assignment]);
   });
 
+  it('getCompleted sends GET to the protected completed assignments endpoint', () => {
+    service
+      .getCompleted(true)
+      .subscribe((assignments) => expect(assignments).toEqual([{ ...assignment, isCompleted: true }]));
+
+    const request = httpTestingController.expectOne(
+      (candidate) => candidate.url === `${environment.baseUrl}assignments/completed`,
+    );
+
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('IncludeArchived')).toBe('true');
+    request.flush([{ ...assignment, isCompleted: true }]);
+  });
+
   it('updateStatus sends the assignment ID and requested boolean value', () => {
     service.updateStatus(42, { isCompleted: true }).subscribe();
 

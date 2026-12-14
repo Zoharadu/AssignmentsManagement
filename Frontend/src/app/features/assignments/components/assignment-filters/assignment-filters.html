@@ -47,5 +47,15 @@
     </button>
   </div>
 
-  <output class="result-count" aria-live="polite">{{ displayedCountLabel() }}</output>
+  <button
+    class="new-assignment-button"
+    mat-flat-button
+    type="button"
+    (click)="createRequested.emit()"
+  >
+    <span class="new-assignment-button__content">
+      <img ngSrc="icons/plus.svg" width="18" height="18" alt="" aria-hidden="true" />
+      <span>משימה חדשה</span>
+    </span>
+  </button>
 </section>

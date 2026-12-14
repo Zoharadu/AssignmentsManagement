@@ -1,0 +1,52 @@
+<section class="completed-page" aria-labelledby="completed-assignments-title">
+  <header class="page-header">
+    <div>
+      <h1 id="completed-assignments-title">משימות שהושלמו</h1>
+      <p>צפייה במשימות שסומנו כהושלמו</p>
+    </div>
+
+    <a mat-stroked-button routerLink="/assignments">חזרה לכל המשימות</a>
+  </header>
+
+  <section class="completed-options" aria-label="אפשרויות תצוגה">
+    <mat-checkbox
+      [checked]="includeArchived()"
+      [disabled]="isLoading()"
+      (change)="onIncludeArchivedChange($event)"
+    >
+      הצגת משימות מהארכיון
+    </mat-checkbox>
+  </section>
+
+  <section class="tasks-surface" aria-labelledby="completed-list-title">
+    <header class="surface-header">
+      <h2 id="completed-list-title">רשימת המשימות שהושלמו</h2>
+      <output class="result-count" aria-live="polite">{{ displayedCountLabel() }}</output>
+    </header>
+
+    @if (isLoading()) {
+      <mat-progress-bar mode="indeterminate" aria-label="טוען משימות שהושלמו" />
+      <div class="surface-state" role="status" aria-live="polite">
+        <p>טוען את המשימות שהושלמו...</p>
+      </div>
+    } @else if (loadError(); as errorMessage) {
+      <div class="surface-state error-state" role="alert">
+        <h3>לא הצלחנו לטעון את המשימות שהושלמו</h3>
+        <p>{{ errorMessage }}</p>
+        <button mat-stroked-button type="button" (click)="retryLoad()">ניסיון נוסף</button>
+      </div>
+    } @else if (assignments().length > 0) {
+      <app-assignments-table
+        [assignments]="assignments()"
+        [statusDrafts]="statusDrafts()"
+        [busyAssignmentIds]="busyAssignmentIds"
+        [readOnly]="true"
+      />
+    } @else {
+      <div class="surface-state">
+        <h3>לא נמצאו משימות שהושלמו</h3>
+        <p>משימות שיושלמו יופיעו כאן.</p>
+      </div>
+    }
+  </section>
+</section>

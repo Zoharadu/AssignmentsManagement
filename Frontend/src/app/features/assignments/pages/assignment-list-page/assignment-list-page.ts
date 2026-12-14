@@ -1,4 +1,3 @@
-import { NgOptimizedImage } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,7 +12,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Observable, catchError, firstValueFrom, map, of, switchMap, tap } from 'rxjs';
 
 import { getIsraelDateOnly } from '../../../../core/dates/israel-business-date';
@@ -47,7 +46,7 @@ interface TaskTypesLoadResult {
     MatButton,
     MatProgressBar,
     MatProgressSpinner,
-    NgOptimizedImage,
+    RouterLink,
   ],
   templateUrl: './assignment-list-page.html',
   styleUrl: './assignment-list-page.scss',
@@ -81,6 +80,10 @@ export class AssignmentsPageComponent {
   private readonly taskTypesRequest$ = toObservable(this.taskTypesReloadVersion);
 
   protected readonly displayedCount = computed(() => this.assignments().length);
+  protected readonly displayedCountLabel = computed(() => {
+    const count = this.displayedCount();
+    return count === 1 ? 'משימה אחת מוצגת' : `${count} משימות מוצגות`;
+  });
   protected readonly hasActiveFilters = computed(() => {
     const filter = this.filter();
     return (

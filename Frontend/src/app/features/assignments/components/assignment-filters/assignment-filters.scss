@@ -5,6 +5,7 @@
   gap: var(--space-4);
   padding: var(--space-4) var(--space-5);
   border: 1px solid var(--color-divider);
+  border-inline-start: 3px solid color-mix(in srgb, var(--color-soft-pink) 82%, var(--color-white));
   border-radius: var(--radius-large);
   background: var(--color-light-background);
 }
@@ -30,12 +31,26 @@ button {
   --mat-button-outlined-container-shape: var(--radius-medium);
 }
 
-.result-count {
+.new-assignment-button {
+  min-height: 2.625rem;
   flex: 0 0 auto;
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
-  font-weight: 600;
+  padding-inline: var(--space-4);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--color-dusty-rose) 32%, transparent);
+  --mat-button-filled-container-shape: var(--radius-medium);
+}
+
+.new-assignment-button__content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  line-height: 1;
   white-space: nowrap;
+}
+
+.new-assignment-button__content img {
+  display: block;
+  flex: 0 0 auto;
 }
 
 @media (max-width: 52rem) {
@@ -57,5 +72,10 @@ button {
 
   mat-checkbox {
     margin: 0;
+  }
+
+  .new-assignment-button {
+    width: 100%;
+    justify-content: center;
   }
 }

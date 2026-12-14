@@ -22,6 +22,7 @@ th.mat-mdc-header-cell {
   color: var(--color-text);
   font-size: 0.8rem;
   font-weight: 700;
+  text-align: center;
   white-space: nowrap;
 }
 
@@ -30,6 +31,7 @@ td.mat-mdc-cell {
   border-bottom-color: var(--color-divider);
   color: var(--color-text);
   font-size: 0.875rem;
+  text-align: center;
 }
 
 .mat-column-id {
@@ -66,6 +68,7 @@ td.mat-mdc-cell {
 .mat-column-actions {
   width: 13rem;
   min-width: 13rem;
+  text-align: center;
 }
 
 .task-name,
@@ -111,6 +114,7 @@ td.mat-mdc-cell {
 .row-actions {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-1);
 }
 
@@ -125,7 +129,7 @@ td.mat-mdc-cell {
 }
 
 .action-button:not(:disabled):hover {
-  background: var(--color-light-background);
+  background: color-mix(in srgb, var(--color-soft-pink) 42%, var(--color-white));
 }
 
 .pending-status-button:not(:disabled) {

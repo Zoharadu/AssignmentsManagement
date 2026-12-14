@@ -64,7 +64,7 @@
         >
           <mat-checkbox
             [checked]="requestedStatus(assignment)"
-            [disabled]="isBusy(assignment.id) || isCompletionBlocked(assignment)"
+            [disabled]="readOnly() || isBusy(assignment.id) || isCompletionBlocked(assignment)"
             [attr.aria-label]="
               isCompletionBlocked(assignment)
                 ? 'לא ניתן להשלים את ' + assignment.name + ' לפני תאריך ההתחלה שלה'
@@ -159,10 +159,10 @@
       </td>
     </ng-container>
 
-    <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+    <tr mat-header-row *matHeaderRowDef="displayedColumns(); sticky: true"></tr>
     <tr
       mat-row
-      *matRowDef="let row; columns: displayedColumns"
+      *matRowDef="let row; columns: displayedColumns()"
       [class.completed-row]="row.isCompleted"
       [class.archived-row]="row.isArchived"
     ></tr>

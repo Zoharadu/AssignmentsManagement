@@ -47,6 +47,7 @@
 
 .form-surface {
   border-block-start: 3px solid var(--color-pastel-blue);
+  border-inline-start: 3px solid color-mix(in srgb, var(--color-soft-pink) 78%, var(--color-white));
 }
 
 .state-panel {

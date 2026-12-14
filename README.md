@@ -254,7 +254,7 @@ The main Angular CRUD screens use the public assignments endpoint and do not req
 - The automatic archive worker has no distributed lock. Multiple API instances could run it at the same time.
 - Development seed data is not used outside Development.
 - Test and Production are prepared configurations, not complete deployments.
-- Automated backend tests do not execute the EF Core `ExecuteUpdateAsync` archive query against SQLite.
+- A focused SQLite persistence test executes the EF Core `ExecuteUpdateAsync` archive query against an isolated temporary database. The test verifies the archive result and UTC timestamp restoration.
 - There is no automated browser end-to-end test suite.
 - Use a supported and security-patched .NET runtime and keep dependencies reviewed before deployment.
 

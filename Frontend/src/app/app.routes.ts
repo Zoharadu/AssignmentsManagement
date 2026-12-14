@@ -2,6 +2,14 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
+    path: 'assignments/completed',
+    title: 'משימות שהושלמו | מערכת ניהול משימות',
+    loadComponent: () =>
+      import(
+        './features/assignments/pages/completed-assignments-page/completed-assignments-page'
+      ).then((component) => component.CompletedAssignmentsPage),
+  },
+  {
     path: 'assignments',
     title: 'משימות | מערכת ניהול משימות',
     loadComponent: () =>

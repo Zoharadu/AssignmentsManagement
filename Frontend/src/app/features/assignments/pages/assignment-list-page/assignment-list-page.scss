@@ -26,12 +26,9 @@
   line-height: 1.5;
 }
 
-.new-assignment-button {
-  min-height: 2.625rem;
+.completed-assignments-link {
   flex: 0 0 auto;
-  gap: var(--space-2);
-  padding-inline: var(--space-4);
-  --mat-button-filled-container-shape: var(--radius-medium);
+  --mat-button-outlined-container-shape: var(--radius-medium);
 }
 
 .tasks-surface {
@@ -47,6 +44,8 @@
   display: flex;
   min-height: 3.5rem;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
   padding-inline: var(--space-5);
   border-bottom: 1px solid var(--color-divider);
   border-inline-start: 3px solid var(--color-soft-pink);
@@ -59,6 +58,18 @@
   font-family: var(--font-family-heading);
   font-size: 1rem;
   font-weight: 700;
+}
+
+.result-count {
+  flex: 0 0 auto;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--color-soft-pink) 75%, var(--color-divider));
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--color-soft-pink) 48%, var(--color-white));
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .state-panel,
@@ -109,7 +120,8 @@
     gap: var(--space-4);
   }
 
-  .new-assignment-button {
-    justify-content: center;
+  .completed-assignments-link {
+    align-self: flex-start;
   }
+
 }

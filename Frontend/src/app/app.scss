@@ -50,8 +50,10 @@
   width: 2.25rem;
   height: 2.25rem;
   place-items: center;
+  border: 1px solid color-mix(in srgb, var(--color-soft-pink) 72%, var(--color-accent-blue));
   border-radius: var(--radius-medium);
   background: var(--color-pastel-blue);
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--color-dusty-rose) 24%, transparent);
 }
 
 .brand-mark img {

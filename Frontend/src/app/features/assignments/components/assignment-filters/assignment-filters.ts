@@ -1,3 +1,4 @@
+import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatCheckbox, MatCheckboxChange } from '@angular/material/checkbox';
@@ -12,7 +13,15 @@ type CompletionFilterValue = 'all' | 'completed' | 'open';
 
 @Component({
   selector: 'app-assignment-filters',
-  imports: [MatButton, MatCheckbox, MatFormField, MatLabel, MatOption, MatSelect],
+  imports: [
+    MatButton,
+    MatCheckbox,
+    MatFormField,
+    MatLabel,
+    MatOption,
+    MatSelect,
+    NgOptimizedImage,
+  ],
   templateUrl: './assignment-filters.html',
   styleUrl: './assignment-filters.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,7 +29,6 @@ type CompletionFilterValue = 'all' | 'completed' | 'open';
 export class AssignmentFiltersComponent {
   readonly taskTypes = input.required<readonly TaskType[]>();
   readonly filter = input.required<AssignmentFilter>();
-  readonly displayedCount = input.required<number>();
   readonly disabled = input(false);
   readonly hasActiveFilters = input(false);
 
@@ -28,6 +36,7 @@ export class AssignmentFiltersComponent {
   readonly completionChanged = output<boolean | null>();
   readonly includeArchivedChanged = output<boolean>();
   readonly resetRequested = output<void>();
+  readonly createRequested = output<void>();
 
   protected readonly completionFilterValue = computed<CompletionFilterValue>(() => {
     const isCompleted = this.filter().isCompleted;
@@ -41,11 +50,6 @@ export class AssignmentFiltersComponent {
     }
 
     return 'all';
-  });
-
-  protected readonly displayedCountLabel = computed(() => {
-    const count = this.displayedCount();
-    return count === 1 ? 'משימה אחת מוצגת' : `${count} משימות מוצגות`;
   });
 
   protected readonly getTaskTypeDisplayName = getTaskTypeDisplayName;

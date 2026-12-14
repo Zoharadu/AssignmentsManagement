@@ -5,15 +5,13 @@
       <p>ניהול ומעקב אחר המשימות שלך</p>
     </div>
 
-    <button
-      class="new-assignment-button"
-      mat-flat-button
-      type="button"
-      (click)="navigateToCreate()"
+    <a
+      class="completed-assignments-link"
+      mat-stroked-button
+      routerLink="/assignments/completed"
     >
-      <img ngSrc="icons/plus.svg" width="18" height="18" alt="" aria-hidden="true" />
-      <span>משימה חדשה</span>
-    </button>
+      משימות שהושלמו
+    </a>
   </header>
 
   @if (isInitialLoading()) {
@@ -31,17 +29,18 @@
     <app-assignment-filters
       [taskTypes]="taskTypes()"
       [filter]="filter()"
-      [displayedCount]="displayedCount()"
       [hasActiveFilters]="hasActiveFilters()"
       (taskTypeChanged)="setTaskTypeFilter($event)"
       (completionChanged)="setCompletionFilter($event)"
       (includeArchivedChanged)="setIncludeArchived($event)"
       (resetRequested)="resetFilters()"
+      (createRequested)="navigateToCreate()"
     />
 
     <section class="tasks-surface" aria-labelledby="task-list-title">
       <header class="surface-header">
         <h2 id="task-list-title">רשימת המשימות</h2>
+        <output class="result-count" aria-live="polite">{{ displayedCountLabel() }}</output>
       </header>
 
       @if (isAssignmentsLoading()) {
