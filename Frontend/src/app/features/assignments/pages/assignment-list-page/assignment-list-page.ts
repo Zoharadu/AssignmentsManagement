@@ -16,6 +16,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { Observable, catchError, firstValueFrom, map, of, switchMap, tap } from 'rxjs';
 
+import { getIsraelDateOnly } from '../../../../core/dates/israel-business-date';
 import { ApiRequestError } from '../../../../core/models/api-error.model';
 import { AssignmentFiltersComponent } from '../../components/assignment-filters/assignment-filters';
 import {
@@ -153,6 +154,12 @@ export class AssignmentsPageComponent {
     const assignment = this.findAssignment(change.assignmentId);
 
     if (!assignment || assignment.isCompleted === change.isCompleted) {
+      return;
+    }
+
+    if (change.isCompleted && assignment.startDate > getIsraelDateOnly()) {
+      this.restoreStatusDraft(change.assignmentId);
+      this.showBusinessRuleError('לא ניתן להשלים את המשימה לפני תאריך ההתחלה שלה.');
       return;
     }
 
@@ -383,6 +390,15 @@ export class AssignmentsPageComponent {
 
   private showError(error: unknown): void {
     this.snackBar.open(this.getErrorMessage(error), 'סגירה', {
+      duration: 6000,
+      horizontalPosition: 'start',
+      panelClass: ['error-snackbar'],
+      verticalPosition: 'bottom',
+    });
+  }
+
+  private showBusinessRuleError(message: string): void {
+    this.snackBar.open(message, 'סגירה', {
       duration: 6000,
       horizontalPosition: 'start',
       panelClass: ['error-snackbar'],

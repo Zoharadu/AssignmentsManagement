@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { MatTooltip } from '@angular/material/tooltip';
+import { By } from '@angular/platform-browser';
 
+import { getIsraelDateOnly } from '../../../../core/dates/israel-business-date';
 import { Assignment } from '../../models/assignment.model';
 import { AssignmentStatusChange, AssignmentsTableComponent } from './assignments-table';
 
@@ -84,4 +87,30 @@ describe('AssignmentsTableComponent', () => {
     restoreButton.click();
     expect(restoredAssignment?.id).toBe(42);
   });
+
+  it('disables completion before a future assignment start date', () => {
+    const fixture = TestBed.createComponent(AssignmentsTableComponent);
+    const futureAssignment = { ...assignment, startDate: offsetIsraelDate(1) };
+
+    fixture.componentRef.setInput('assignments', [futureAssignment]);
+    fixture.componentRef.setInput('statusDrafts', { 42: false });
+    fixture.componentRef.setInput('busyAssignmentIds', new Set<number>());
+    fixture.detectChanges();
+
+    const checkbox = fixture.nativeElement.querySelector(
+      'input[type="checkbox"]',
+    ) as HTMLInputElement;
+    const tooltipMessages = fixture.debugElement
+      .queryAll(By.directive(MatTooltip))
+      .map((element) => element.injector.get(MatTooltip).message);
+
+    expect(checkbox.disabled).toBe(true);
+    expect(tooltipMessages).toContain('לא ניתן להשלים את המשימה לפני תאריך ההתחלה שלה.');
+  });
+
+  function offsetIsraelDate(days: number): string {
+    const [year, month, day] = getIsraelDateOnly().split('-').map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day + days));
+    return date.toISOString().slice(0, 10);
+  }
 });

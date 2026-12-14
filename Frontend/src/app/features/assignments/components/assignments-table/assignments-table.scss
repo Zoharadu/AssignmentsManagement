@@ -160,3 +160,7 @@ tr.mat-mdc-row.completed-row:hover,
 tr.mat-mdc-row.archived-row:hover {
   background: var(--color-light-background);
 }
+.completion-control {
+  display: inline-flex;
+}
+
