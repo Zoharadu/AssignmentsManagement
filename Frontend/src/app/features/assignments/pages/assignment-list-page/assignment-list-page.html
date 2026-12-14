@@ -5,20 +5,71 @@
       <p>ניהול ומעקב אחר המשימות שלך</p>
     </div>
 
-    <a class="new-assignment-button" mat-flat-button routerLink="/assignments/new">
+    <button
+      class="new-assignment-button"
+      mat-flat-button
+      type="button"
+      (click)="navigateToCreate()"
+    >
       <img ngSrc="icons/plus.svg" width="18" height="18" alt="" aria-hidden="true" />
       <span>משימה חדשה</span>
-    </a>
+    </button>
   </header>
 
-  <section class="tasks-surface" aria-labelledby="task-list-title">
-    <header class="surface-header">
-      <h2 id="task-list-title">רשימת המשימות</h2>
-    </header>
-
-    <div class="surface-placeholder">
-      <h3>אזור המשימות מוכן</h3>
-      <p>טבלת המשימות תתווסף בשלב הבא.</p>
+  @if (isInitialLoading()) {
+    <div class="state-panel" role="status" aria-live="polite">
+      <mat-progress-spinner mode="indeterminate" [diameter]="34" />
+      <p>טוען את המשימות שלך...</p>
     </div>
-  </section>
+  } @else if (screenError(); as errorMessage) {
+    <div class="state-panel error-panel" role="alert">
+      <h2>לא הצלחנו לטעון את הנתונים</h2>
+      <p>{{ errorMessage }}</p>
+      <button mat-stroked-button type="button" (click)="retryLoad()">ניסיון נוסף</button>
+    </div>
+  } @else {
+    <app-assignment-filters
+      [taskTypes]="taskTypes()"
+      [filter]="filter()"
+      [displayedCount]="displayedCount()"
+      [hasActiveFilters]="hasActiveFilters()"
+      (taskTypeChanged)="setTaskTypeFilter($event)"
+      (completionChanged)="setCompletionFilter($event)"
+      (includeArchivedChanged)="setIncludeArchived($event)"
+      (resetRequested)="resetFilters()"
+    />
+
+    <section class="tasks-surface" aria-labelledby="task-list-title">
+      <header class="surface-header">
+        <h2 id="task-list-title">רשימת המשימות</h2>
+      </header>
+
+      @if (isAssignmentsLoading()) {
+        <mat-progress-bar mode="indeterminate" aria-label="טוען משימות" />
+      }
+
+      @if (assignments().length > 0) {
+        <app-assignments-table
+          [assignments]="assignments()"
+          [statusDrafts]="statusDrafts()"
+          [busyAssignmentIds]="busyAssignmentIds()"
+          (statusDraftChanged)="updateStatusDraft($event)"
+          (statusUpdateRequested)="updateStatus($event)"
+          (editRequested)="navigateToEdit($event)"
+          (deleteRequested)="deleteAssignment($event)"
+          (archiveRequested)="archiveAssignment($event)"
+          (restoreRequested)="restoreAssignment($event)"
+        />
+      } @else if (isAssignmentsLoading()) {
+        <div class="surface-state" role="status">
+          <p>טוען משימות...</p>
+        </div>
+      } @else {
+        <div class="surface-state">
+          <h3>לא נמצאו משימות</h3>
+          <p>אפשר לשנות את הפילטרים או ליצור משימה חדשה.</p>
+        </div>
+      }
+    </section>
+  }
 </section>

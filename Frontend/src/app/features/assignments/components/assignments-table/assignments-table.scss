@@ -1,0 +1,133 @@
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  outline: none;
+}
+
+.table-scroll:focus-visible {
+  outline: 3px solid var(--color-dusty-rose);
+  outline-offset: -3px;
+}
+
+.assignments-table {
+  width: 100%;
+  min-width: 78rem;
+  background: var(--color-white);
+}
+
+th.mat-mdc-header-cell {
+  height: 3.5rem;
+  border-bottom-color: var(--color-divider);
+  background: var(--color-pastel-blue);
+  color: var(--color-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+td.mat-mdc-cell {
+  height: 3.75rem;
+  border-bottom-color: var(--color-divider);
+  color: var(--color-text);
+  font-size: 0.875rem;
+}
+
+.mat-column-id {
+  width: 4.5rem;
+}
+
+.mat-column-taskType {
+  width: 6.5rem;
+}
+
+.mat-column-name {
+  width: 12rem;
+  max-width: 12rem;
+}
+
+.mat-column-description {
+  width: 15rem;
+  max-width: 15rem;
+}
+
+.mat-column-startDate,
+.mat-column-endDate {
+  width: 7.5rem;
+  white-space: nowrap;
+}
+
+.mat-column-recurring,
+.mat-column-completed,
+.mat-column-archived {
+  width: 6rem;
+  text-align: center;
+}
+
+.mat-column-actions {
+  width: 13rem;
+  min-width: 13rem;
+}
+
+.task-name,
+.description {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-name {
+  font-weight: 650;
+}
+
+.description {
+  color: var(--color-text-muted);
+}
+
+.tag {
+  display: inline-flex;
+  min-height: 1.625rem;
+  align-items: center;
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-small);
+  background: var(--color-white);
+  color: var(--color-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.type-tag {
+  border-color: var(--color-accent-blue);
+  background: var(--color-light-background);
+}
+
+.archived-tag {
+  border-color: var(--color-soft-pink);
+  background: var(--color-soft-pink);
+}
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.action-button {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-small);
+}
+
+.action-button img {
+  display: block;
+}
+
+.delete-button:not(:disabled) {
+  background: var(--color-soft-pink);
+}
+
+tbody tr:hover {
+  background: var(--color-light-background);
+}

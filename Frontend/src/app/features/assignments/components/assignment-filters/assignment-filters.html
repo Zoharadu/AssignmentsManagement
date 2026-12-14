@@ -1,0 +1,51 @@
+<section class="filters" aria-label="סינון משימות">
+  <div class="filter-controls">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>סוג משימה</mat-label>
+      <mat-select
+        [value]="filter().taskTypeId ?? null"
+        [disabled]="disabled()"
+        (selectionChange)="onTaskTypeChange($event)"
+      >
+        <mat-option [value]="null">כל הסוגים</mat-option>
+        @for (taskType of taskTypes(); track taskType.id) {
+          <mat-option [value]="taskType.id">
+            {{ getTaskTypeDisplayName(taskType.name) }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>סטטוס השלמה</mat-label>
+      <mat-select
+        [value]="completionFilterValue()"
+        [disabled]="disabled()"
+        (selectionChange)="onCompletionChange($event)"
+      >
+        <mat-option value="all">הכול</mat-option>
+        <mat-option value="completed">הושלמו</mat-option>
+        <mat-option value="open">טרם הושלמו</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-checkbox
+      [checked]="filter().includeArchived ?? false"
+      [disabled]="disabled()"
+      (change)="onIncludeArchivedChange($event)"
+    >
+      הצגת משימות מהארכיון
+    </mat-checkbox>
+
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="disabled() || !hasActiveFilters()"
+      (click)="resetRequested.emit()"
+    >
+      איפוס פילטרים
+    </button>
+  </div>
+
+  <output class="result-count" aria-live="polite">{{ displayedCountLabel() }}</output>
+</section>
