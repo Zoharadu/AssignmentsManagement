@@ -1,11 +1,22 @@
 using Assignments.Core.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Assignments.Infrastructure.Persistence.Configurations;
 
 public sealed class AssignmentConfiguration : IEntityTypeConfiguration<Assignment>
 {
+    private static readonly ValueConverter<DateTime, DateTime> UtcDateTimeConverter = new(
+        value => value,
+        value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
+
+    private static readonly ValueConverter<DateTime?, DateTime?> NullableUtcDateTimeConverter = new(
+        value => value,
+        value => value.HasValue
+            ? DateTime.SpecifyKind(value.Value, DateTimeKind.Utc)
+            : null);
+
     public void Configure(EntityTypeBuilder<Assignment> builder)
     {
         builder.ToTable(
@@ -37,6 +48,9 @@ public sealed class AssignmentConfiguration : IEntityTypeConfiguration<Assignmen
         builder.Property(assignment => assignment.StartDate)
             .IsRequired();
 
+        builder.Property(assignment => assignment.EndDate)
+            .HasConversion(NullableUtcDateTimeConverter);
+
         builder.Property(assignment => assignment.Description)
             .HasMaxLength(Assignment.MaxDescriptionLength);
 
@@ -56,7 +70,11 @@ public sealed class AssignmentConfiguration : IEntityTypeConfiguration<Assignmen
             .HasDefaultValue(false);
 
         builder.Property(assignment => assignment.CreatedAt)
+            .HasConversion(UtcDateTimeConverter)
             .IsRequired();
+
+        builder.Property(assignment => assignment.UpdatedAt)
+            .HasConversion(NullableUtcDateTimeConverter);
 
         builder.HasOne(assignment => assignment.TaskType)
             .WithMany(taskType => taskType.Assignments)

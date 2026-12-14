@@ -15,7 +15,7 @@ public sealed class AssignmentServiceTests
         new(2026, 2, 10, 12, 30, 0, TimeSpan.Zero);
 
     [Fact]
-    public async Task CreateAsync_ValidRequest_AddsAndSavesAssignmentAndReturnsResponse()
+    public async Task CreateAsync_FutureStartDate_AddsAndSavesAssignmentAndReturnsResponse()
     {
         var cancellationToken = new CancellationTokenSource().Token;
         var assignmentRepository = new Mock<IAssignmentRepository>(MockBehavior.Strict);
@@ -54,6 +54,54 @@ public sealed class AssignmentServiceTests
             Times.Once);
         assignmentRepository.Verify(
             repository => repository.SaveChangesAsync(cancellationToken),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task CreateAsync_PastStartDate_ThrowsBusinessValidationExceptionWithoutRepositoryCalls()
+    {
+        var assignmentRepository = new Mock<IAssignmentRepository>(MockBehavior.Strict);
+        var taskTypeRepository = new Mock<ITaskTypeRepository>(MockBehavior.Strict);
+        var request = CreateValidRequest(startDate: new DateOnly(2026, 2, 9));
+        var service = CreateService(assignmentRepository, taskTypeRepository);
+
+        var exception = await Assert.ThrowsAsync<BusinessValidationException>(
+            () => service.CreateAsync(request));
+
+        Assert.Contains("today's date in Israel", exception.Message);
+        assignmentRepository.VerifyNoOtherCalls();
+        taskTypeRepository.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task CreateAsync_TodayStartDate_AddsAndSavesAssignment()
+    {
+        var assignmentRepository = new Mock<IAssignmentRepository>(MockBehavior.Strict);
+        var taskTypeRepository = new Mock<ITaskTypeRepository>(MockBehavior.Strict);
+        var request = CreateValidRequest(startDate: new DateOnly(2026, 2, 10));
+        var expectedResponse = CreateResponse(id: 43, name: request.Name!);
+
+        taskTypeRepository
+            .Setup(repository => repository.ExistsAsync(request.TaskTypeId!.Value, default))
+            .ReturnsAsync(true);
+        assignmentRepository
+            .Setup(repository => repository.AddAsync(It.IsAny<Assignment>(), default))
+            .Returns(Task.CompletedTask);
+        assignmentRepository
+            .Setup(repository => repository.SaveChangesAsync(default))
+            .ReturnsAsync(1);
+        assignmentRepository
+            .Setup(repository => repository.GetResponseByIdAsync(It.IsAny<int>(), default))
+            .ReturnsAsync(expectedResponse);
+
+        var service = CreateService(assignmentRepository, taskTypeRepository);
+        var result = await service.CreateAsync(request);
+
+        Assert.Same(expectedResponse, result);
+        assignmentRepository.Verify(
+            repository => repository.AddAsync(
+                It.Is<Assignment>(assignment => assignment.StartDate == request.StartDate),
+                default),
             Times.Once);
     }
 
@@ -181,12 +229,90 @@ public sealed class AssignmentServiceTests
     }
 
     [Fact]
+    public async Task UpdateAsync_OldUnchangedStartDate_SavesOtherChanges()
+    {
+        var assignmentRepository = new Mock<IAssignmentRepository>(MockBehavior.Strict);
+        var taskTypeRepository = new Mock<ITaskTypeRepository>(MockBehavior.Strict);
+        var oldStartDate = new DateOnly(2026, 2, 1);
+        var assignment = CreateAssignment(name: "Original name", startDate: oldStartDate);
+        var request = CreateValidUpdateRequest(name: "Updated name", startDate: oldStartDate);
+        var expectedResponse = CreateResponse(id: 1, name: request.Name!);
+
+        assignmentRepository
+            .Setup(repository => repository.GetByIdAsync(1, default))
+            .ReturnsAsync(assignment);
+        assignmentRepository
+            .Setup(repository => repository.SaveChangesAsync(default))
+            .ReturnsAsync(1);
+        assignmentRepository
+            .Setup(repository => repository.GetResponseByIdAsync(1, default))
+            .ReturnsAsync(expectedResponse);
+
+        var service = CreateService(assignmentRepository, taskTypeRepository);
+        var result = await service.UpdateAsync(1, request);
+
+        Assert.Same(expectedResponse, result);
+        Assert.Equal(oldStartDate, assignment.StartDate);
+        Assert.Equal("Updated name", assignment.Name);
+        assignmentRepository.Verify(
+            repository => repository.SaveChangesAsync(default),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_ChangedStartDateInPast_ThrowsBusinessValidationExceptionWithoutSaving()
+    {
+        var assignmentRepository = new Mock<IAssignmentRepository>(MockBehavior.Strict);
+        var taskTypeRepository = new Mock<ITaskTypeRepository>(MockBehavior.Strict);
+        var assignment = CreateAssignment();
+        var request = CreateValidUpdateRequest(startDate: new DateOnly(2026, 2, 9));
+
+        assignmentRepository
+            .Setup(repository => repository.GetByIdAsync(1, default))
+            .ReturnsAsync(assignment);
+
+        var service = CreateService(assignmentRepository, taskTypeRepository);
+
+        await Assert.ThrowsAsync<BusinessValidationException>(
+            () => service.UpdateAsync(1, request));
+
+        Assert.Equal(new DateOnly(2026, 2, 15), assignment.StartDate);
+        assignmentRepository.Verify(
+            repository => repository.SaveChangesAsync(It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_CompletedAssignmentStartAfterEndDate_ThrowsBusinessValidationException()
+    {
+        var assignmentRepository = new Mock<IAssignmentRepository>(MockBehavior.Strict);
+        var taskTypeRepository = new Mock<ITaskTypeRepository>(MockBehavior.Strict);
+        var assignment = CreateAssignment(startDate: new DateOnly(2026, 2, 10));
+        assignment.MarkCompleted(FixedUtcNow.UtcDateTime);
+        var request = CreateValidUpdateRequest(startDate: new DateOnly(2026, 2, 11));
+
+        assignmentRepository
+            .Setup(repository => repository.GetByIdAsync(1, default))
+            .ReturnsAsync(assignment);
+
+        var service = CreateService(assignmentRepository, taskTypeRepository);
+
+        await Assert.ThrowsAsync<BusinessValidationException>(
+            () => service.UpdateAsync(1, request));
+
+        Assert.Equal(new DateOnly(2026, 2, 10), assignment.StartDate);
+        assignmentRepository.Verify(
+            repository => repository.SaveChangesAsync(It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
     public async Task UpdateStatusAsync_IncompleteAssignment_CompletesSavesAndReturnsResponse()
     {
         var cancellationToken = new CancellationTokenSource().Token;
         var assignmentRepository = new Mock<IAssignmentRepository>(MockBehavior.Strict);
         var taskTypeRepository = new Mock<ITaskTypeRepository>(MockBehavior.Strict);
-        var assignment = CreateAssignment();
+        var assignment = CreateAssignment(startDate: new DateOnly(2026, 2, 10));
         var request = new UpdateStatusRequestDto { IsCompleted = true };
         var expectedResponse = CreateResponse(id: 1, name: assignment.Name, isCompleted: true);
 
@@ -212,12 +338,36 @@ public sealed class AssignmentServiceTests
     }
 
     [Fact]
+    public async Task UpdateStatusAsync_BeforeStartDate_ThrowsBusinessValidationExceptionWithoutSaving()
+    {
+        var assignmentRepository = new Mock<IAssignmentRepository>(MockBehavior.Strict);
+        var taskTypeRepository = new Mock<ITaskTypeRepository>(MockBehavior.Strict);
+        var assignment = CreateAssignment(startDate: new DateOnly(2026, 2, 11));
+        var request = new UpdateStatusRequestDto { IsCompleted = true };
+
+        assignmentRepository
+            .Setup(repository => repository.GetByIdAsync(1, default))
+            .ReturnsAsync(assignment);
+
+        var service = CreateService(assignmentRepository, taskTypeRepository);
+
+        await Assert.ThrowsAsync<BusinessValidationException>(
+            () => service.UpdateStatusAsync(1, request));
+
+        Assert.False(assignment.IsCompleted);
+        Assert.Null(assignment.EndDate);
+        assignmentRepository.Verify(
+            repository => repository.SaveChangesAsync(It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
     public async Task UpdateStatusAsync_AlreadyCompleted_DoesNotSaveOrReplaceEndDate()
     {
         var cancellationToken = new CancellationTokenSource().Token;
         var assignmentRepository = new Mock<IAssignmentRepository>(MockBehavior.Strict);
         var taskTypeRepository = new Mock<ITaskTypeRepository>(MockBehavior.Strict);
-        var assignment = CreateAssignment();
+        var assignment = CreateAssignment(startDate: new DateOnly(2026, 2, 9));
         var originalEndDate = FixedUtcNow.UtcDateTime.AddDays(-1);
         assignment.MarkCompleted(originalEndDate);
         var request = new UpdateStatusRequestDto { IsCompleted = true };
@@ -361,12 +511,13 @@ public sealed class AssignmentServiceTests
     }
 
     private static CreateAssignmentRequestDto CreateValidRequest(
-        string? name = "Test assignment")
+        string? name = "Test assignment",
+        DateOnly? startDate = null)
     {
         return new CreateAssignmentRequestDto
         {
             Name = name,
-            StartDate = new DateOnly(2026, 2, 15),
+            StartDate = startDate ?? new DateOnly(2026, 2, 15),
             TaskTypeId = 1,
             Description = "Description",
             IsRecurring = true
@@ -374,23 +525,26 @@ public sealed class AssignmentServiceTests
     }
 
     private static UpdateAssignmentRequestDto CreateValidUpdateRequest(
-        string name = "Test assignment")
+        string name = "Test assignment",
+        DateOnly? startDate = null)
     {
         return new UpdateAssignmentRequestDto
         {
             Name = name,
-            StartDate = new DateOnly(2026, 2, 15),
+            StartDate = startDate ?? new DateOnly(2026, 2, 15),
             TaskTypeId = 1,
             Description = "Description",
             IsRecurring = true
         };
     }
 
-    private static Assignment CreateAssignment(string name = "Test assignment")
+    private static Assignment CreateAssignment(
+        string name = "Test assignment",
+        DateOnly? startDate = null)
     {
         return new Assignment(
             name,
-            new DateOnly(2026, 2, 15),
+            startDate ?? new DateOnly(2026, 2, 15),
             1,
             FixedUtcNow.UtcDateTime.AddDays(-10),
             "Description",

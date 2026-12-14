@@ -1,5 +1,6 @@
 using Assignments.Api.Options;
 using Assignments.Core.Entities;
+using Assignments.Core.Time;
 using Assignments.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -120,7 +121,7 @@ public sealed class DevelopmentDataSeeder(
     {
         var assignment = new Assignment(
             definition.Name,
-            DateOnly.FromDateTime(utcNow.AddDays(definition.StartDayOffset)),
+            IsraelBusinessDate.FromUtc(utcNow).AddDays(definition.StartDayOffset),
             taskTypeIds[definition.TaskTypeName],
             utcNow.AddDays(-definition.CreatedDaysAgo),
             definition.Description,

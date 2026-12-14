@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Assignments.Core\Assignments.Core.csproj" />
+    <ProjectReference Include="..\Assignments.Infrastructure\Assignments.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
