@@ -1,13 +1,45 @@
 <section class="editor-page" aria-labelledby="editor-title">
-  <h1 id="editor-title">{{ pageTitle() }}</h1>
-
-  <div class="editor-placeholder">
-    @if (isEditing()) {
-      <p>עריכת פרטי המשימה תיושם בשלב הבא של פיתוח הממשק.</p>
-    } @else {
-      <p>טופס יצירת המשימה ייושם בשלב הבא של פיתוח הממשק.</p>
-    }
+  <header class="page-header">
+    <div>
+      <h1 id="editor-title">{{ pageTitle() }}</h1>
+      <p>מלאו את פרטי המשימה ושמרו את השינויים.</p>
+    </div>
 
     <a mat-stroked-button routerLink="/assignments">חזרה למשימות</a>
-  </div>
+  </header>
+
+  @if (isLoading()) {
+    <div class="state-panel" role="status" aria-live="polite">
+      <mat-progress-spinner mode="indeterminate" [diameter]="34" />
+      <p>טוען את פרטי המשימה...</p>
+    </div>
+  } @else if (loadError(); as errorMessage) {
+    <div class="state-panel error-panel" role="alert">
+      <h2>לא הצלחנו לפתוח את הטופס</h2>
+      <p>{{ errorMessage }}</p>
+      <div class="state-actions">
+        @if (!hasInvalidRouteId()) {
+          <button mat-stroked-button type="button" (click)="retryLoad()">ניסיון נוסף</button>
+        }
+        <a mat-button routerLink="/assignments">חזרה למשימות</a>
+      </div>
+    </div>
+  } @else {
+    <div class="form-surface">
+      @if (saveError(); as errorMessage) {
+        <div class="save-error" role="alert">
+          <strong>המשימה לא נשמרה.</strong>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <app-assignment-form
+        [assignment]="assignment()"
+        [taskTypes]="taskTypes()"
+        [isSaving]="isSaving()"
+        (saveRequested)="save($event)"
+        (cancelRequested)="cancel()"
+      />
+    </div>
+  }
 </section>

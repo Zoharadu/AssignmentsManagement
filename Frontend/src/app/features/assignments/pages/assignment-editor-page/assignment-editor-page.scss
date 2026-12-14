@@ -1,8 +1,18 @@
 .editor-page {
-  max-width: 50rem;
+  display: grid;
+  max-width: 43.75rem;
+  margin-inline: auto;
+  gap: var(--space-5);
 }
 
-h1 {
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.page-header h1 {
   margin: 0;
   font-family: var(--font-family-heading);
   font-size: clamp(1.75rem, 3vw, 2rem);
@@ -11,8 +21,23 @@ h1 {
   letter-spacing: -0.015em;
 }
 
-.editor-placeholder {
-  margin-top: var(--space-6);
+.page-header p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.page-header a,
+.state-actions a,
+.state-actions button {
+  flex: 0 0 auto;
+  --mat-button-outlined-container-shape: var(--radius-medium);
+  --mat-button-text-container-shape: var(--radius-medium);
+}
+
+.form-surface,
+.state-panel {
   padding: var(--space-6);
   border: 1px solid var(--color-divider);
   border-radius: var(--radius-large);
@@ -20,12 +45,65 @@ h1 {
   box-shadow: var(--shadow-subtle);
 }
 
-.editor-placeholder p {
-  margin: 0 0 var(--space-5);
+.form-surface {
+  border-block-start: 3px solid var(--color-pastel-blue);
+}
+
+.state-panel {
+  display: grid;
+  min-height: 18rem;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+}
+
+.state-panel h2 {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: 1.1rem;
+}
+
+.state-panel p {
+  margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
   line-height: 1.6;
 }
 
-.editor-placeholder a {
-  --mat-button-outlined-container-shape: var(--radius-medium);
+.error-panel {
+  border-inline-start: 3px solid var(--color-soft-pink);
+}
+
+.state-actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-block-start: var(--space-5);
+}
+
+.save-error {
+  display: grid;
+  gap: var(--space-1);
+  margin-block-end: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 3px solid var(--color-dusty-rose);
+  border-radius: var(--radius-small);
+  background: var(--color-soft-pink);
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+@media (max-width: 36rem) {
+  .page-header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .page-header a {
+    align-self: flex-start;
+  }
+
+  .form-surface,
+  .state-panel {
+    padding: var(--space-5) var(--space-4);
+  }
 }
