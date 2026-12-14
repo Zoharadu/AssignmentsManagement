@@ -1,3 +1,6 @@
+using Assignments.Core.Exceptions;
+using Assignments.Core.Time;
+
 namespace Assignments.Core.Entities;
 
 public sealed class Assignment
@@ -67,6 +70,15 @@ public sealed class Assignment
         var validatedDescription = ValidateDescription(description);
         var validatedUpdatedAt = ValidateUtcTimestamp(updatedAtUtc, nameof(updatedAtUtc));
 
+        if (startDate != StartDate &&
+            IsCompleted &&
+            EndDate.HasValue &&
+            startDate > IsraelBusinessDate.FromUtc(EndDate.Value))
+        {
+            throw new BusinessValidationException(
+                "A completed assignment cannot start after its completion date.");
+        }
+
         if (Name == validatedName &&
             StartDate == startDate &&
             TaskTypeId == validatedTaskTypeId &&
@@ -94,6 +106,12 @@ public sealed class Assignment
         }
 
         var validatedCompletedAt = ValidateUtcTimestamp(completedAtUtc, nameof(completedAtUtc));
+
+        if (IsraelBusinessDate.FromUtc(validatedCompletedAt) < StartDate)
+        {
+            throw new BusinessValidationException(
+                "An assignment cannot be completed before its start date.");
+        }
 
         IsCompleted = true;
         EndDate = validatedCompletedAt;

@@ -1,4 +1,5 @@
 using Assignments.Core.Entities;
+using Assignments.Core.Exceptions;
 using Xunit;
 
 namespace Assignments.UnitTests.Entities;
@@ -9,7 +10,7 @@ public sealed class AssignmentTests
         new(2026, 1, 1, 8, 0, 0, DateTimeKind.Utc);
 
     [Fact]
-    public void MarkCompleted_IncompleteAssignment_SetsCompletedStateAndEndDate()
+    public void MarkCompleted_OnStartDate_SetsCompletedStateAndEndDate()
     {
         var assignment = CreateAssignment();
         var completedAtUtc = CreatedAtUtc.AddHours(2);
@@ -20,6 +21,20 @@ public sealed class AssignmentTests
         Assert.True(assignment.IsCompleted);
         Assert.Equal(completedAtUtc, assignment.EndDate);
         Assert.Equal(completedAtUtc, assignment.UpdatedAt);
+    }
+
+    [Fact]
+    public void MarkCompleted_BeforeStartDate_ThrowsBusinessValidationException()
+    {
+        var assignment = CreateAssignment(new DateOnly(2026, 1, 2));
+
+        var exception = Assert.Throws<BusinessValidationException>(
+            () => assignment.MarkCompleted(CreatedAtUtc.AddHours(2)));
+
+        Assert.Contains("before its start date", exception.Message);
+        Assert.False(assignment.IsCompleted);
+        Assert.Null(assignment.EndDate);
+        Assert.Null(assignment.UpdatedAt);
     }
 
     [Fact]
@@ -128,6 +143,25 @@ public sealed class AssignmentTests
         Assert.Equal(originalArchivedAtUtc, assignment.UpdatedAt);
     }
 
+    [Fact]
+    public void UpdateDetails_CompletedAssignmentStartAfterEndDate_ThrowsBusinessValidationException()
+    {
+        var assignment = CreateAssignment();
+        assignment.MarkCompleted(CreatedAtUtc.AddDays(1));
+
+        var exception = Assert.Throws<BusinessValidationException>(() => assignment.UpdateDetails(
+            assignment.Name,
+            new DateOnly(2026, 1, 3),
+            assignment.TaskTypeId,
+            assignment.Description,
+            assignment.IsRecurring,
+            CreatedAtUtc.AddDays(2)));
+
+        Assert.Contains("after its completion date", exception.Message);
+        Assert.Equal(new DateOnly(2026, 1, 1), assignment.StartDate);
+        Assert.Equal(CreatedAtUtc.AddDays(1), assignment.UpdatedAt);
+    }
+
     [Theory]
     [InlineData(7, 0, false)]
     [InlineData(7, 1, true)]
@@ -146,11 +180,11 @@ public sealed class AssignmentTests
         Assert.Equal(expectedResult, result);
     }
 
-    private static Assignment CreateAssignment()
+    private static Assignment CreateAssignment(DateOnly? startDate = null)
     {
         return new Assignment(
             "Test assignment",
-            new DateOnly(2026, 1, 1),
+            startDate ?? new DateOnly(2026, 1, 1),
             1,
             CreatedAtUtc,
             "Description",

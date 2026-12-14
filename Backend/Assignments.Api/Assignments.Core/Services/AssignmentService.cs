@@ -3,6 +3,7 @@ using Assignments.Core.DTOs;
 using Assignments.Core.Entities;
 using Assignments.Core.Exceptions;
 using Assignments.Core.Interfaces;
+using Assignments.Core.Time;
 
 namespace Assignments.Core.Services;
 
@@ -45,14 +46,16 @@ public sealed class AssignmentService(
     {
         ValidateDto(request);
 
+        var utcNow = GetUtcNow();
+        EnsureStartDateIsNotPast(request.StartDate!.Value, utcNow);
         var taskTypeId = request.TaskTypeId!.Value;
         await EnsureTaskTypeExistsAsync(taskTypeId, cancellationToken);
 
         var assignment = new Assignment(
             request.Name!,
-            request.StartDate!.Value,
+            request.StartDate.Value,
             taskTypeId,
-            GetUtcNow(),
+            utcNow,
             request.Description,
             request.IsRecurring);
 
@@ -71,6 +74,13 @@ public sealed class AssignmentService(
 
         var assignment = await GetRequiredAssignmentAsync(id, cancellationToken);
         var taskTypeId = request.TaskTypeId!.Value;
+        var startDate = request.StartDate!.Value;
+        var utcNow = GetUtcNow();
+
+        if (startDate != assignment.StartDate)
+        {
+            EnsureStartDateIsNotPast(startDate, utcNow);
+        }
 
         if (assignment.TaskTypeId != taskTypeId)
         {
@@ -79,11 +89,11 @@ public sealed class AssignmentService(
 
         var wasChanged = assignment.UpdateDetails(
             request.Name!,
-            request.StartDate!.Value,
+            startDate,
             taskTypeId,
             request.Description,
             request.IsRecurring,
-            GetUtcNow());
+            utcNow);
 
         if (wasChanged)
         {
@@ -185,6 +195,15 @@ public sealed class AssignmentService(
     private DateTime GetUtcNow()
     {
         return timeProvider.GetUtcNow().UtcDateTime;
+    }
+
+    private static void EnsureStartDateIsNotPast(DateOnly startDate, DateTime utcNow)
+    {
+        if (startDate < IsraelBusinessDate.FromUtc(utcNow))
+        {
+            throw new BusinessValidationException(
+                "Start date cannot be before today's date in Israel.");
+        }
     }
 
     private static void ValidateDto<T>(T? dto)
